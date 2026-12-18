@@ -22,6 +22,28 @@ function validate(text: string): void {
   if (text.length < 1 || text.length > MAX_ENTRY_CHARS) {
     throw new Error(`entry must be 1-${MAX_ENTRY_CHARS} characters, got ${text.length}`);
   }
+  const notes = [
+    "pear", "pink pepper", "jasmine", "orange blossom",
+    "coffee", "vanilla", "patchouli", "cedarwood",
+  ];
+  for (const note of notes) {
+    if (!text.includes(note)) {
+      throw new Error(`entry must name the ${note} note with its grams`);
+    }
+  }
+  // Fragrance grams must total 5.0 g (20% of the 25 g batch); the
+  // 20 g of perfumer's alcohol is counted separately.
+  const grams = [...text.matchAll(/(\d+(?:\.\d+)?) g/g)].map((m) => Number(m[1]));
+  const fragrance = grams.filter((g) => g < 5).reduce((a, b) => a + b, 0);
+  if (Math.abs(fragrance - 5.0) > 0.001) {
+    throw new Error(`fragrance must total 5.0 g, got ${fragrance.toFixed(2)} g`);
+  }
+  if (!grams.includes(20)) {
+    throw new Error("entry must state 20 g perfumer's alcohol");
+  }
+  if (!text.includes("Patch-test") || !text.includes("Macerate 14 days")) {
+    throw new Error("entry must carry maceration time and a patch-test safety note");
+  }
 }
 
 validate(entry);
